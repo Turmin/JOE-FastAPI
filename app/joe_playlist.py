@@ -73,12 +73,13 @@ def on_close(ws, close_status_code, close_msg):
     print("Closed:", close_status_code, close_msg)
 
 
-ws = websocket.WebSocketApp(
-    URL,
-    on_open=on_open,
-    on_message=on_message,
-    on_error=on_error,
-    on_close=on_close,
-)
+if __name__ == "__main__":
+    ws = websocket.WebSocketApp(
+        URL,
+        on_open=on_open,
+        on_message=on_message,
+        on_error=on_error,
+        on_close=on_close,
+    )
 
-ws.run_forever()
+    ws.run_forever()
