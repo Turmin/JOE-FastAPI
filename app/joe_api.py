@@ -64,13 +64,22 @@ def normalize_station(station: str | None) -> str:
 
 
 def get_station_tracks(station: str) -> list[dict[str, Any]]:
+    """Return a snapshot of the station's tracks, safe to serialize."""
+
     with state_lock:
-        return latest_tracks_by_station.setdefault(station, [])
+        return list(latest_tracks_by_station.setdefault(station, []))
 
 
 def get_station_status(station: str) -> dict[str, Any]:
+    """Return the live status dict; listener callbacks update it in place."""
+
     with state_lock:
         return listener_status_by_station.setdefault(station, default_listener_status())
+
+
+def get_station_status_snapshot(station: str) -> dict[str, Any]:
+    with state_lock:
+        return dict(listener_status_by_station.setdefault(station, default_listener_status()))
 
 
 def add_track(station: str, track: dict[str, Any]) -> None:
@@ -291,7 +300,7 @@ def get_status(station: str = Query(DEFAULT_STATION)):
 
     return {
         "station": station,
-        "listener": get_station_status(station),
+        "listener": get_station_status_snapshot(station),
         "tracks_in_memory": len(tracks),
     }
 
